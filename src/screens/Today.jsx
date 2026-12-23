@@ -12,7 +12,7 @@ export default function Today({ k, openTrade, openReport }) {
   const prev = Object.keys(s.days).filter((x) => x < k && s.days[x].focus).sort().pop();
   const last = s.settings.backupAt, first = Math.min(...s.trades.map((t) => t.openAt)), due = s.trades.length > 0 && Date.now() - (last || first) > 7 * 86400e3;
   const set = (p) => update((n) => { Object.assign(day(n, k), p); });
-  const pct = st.limit > 0 ? st.left / st.limit : 0;
+  const pct = C.limitShare(st);
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[5fr_6fr] lg:gap-10">
       <div className="grid gap-8">

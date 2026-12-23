@@ -128,13 +128,13 @@ export function Alert({ title, text, yes, onYes, onClose }) {
 }
 
 /* Cincin sisa batas rugi: penuh berarti belum terpakai. */
-export function Ring({ value, size = 116, children }) {
-  const w = 13, r = (size - w) / 2, len = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
+export function Ring({ value, size = 116, width: w = 13, track = 0.2, children }) {
+  const r = (size - w) / 2, len = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
   const color = v > 0.5 ? '#34c759' : v > 0.2 ? '#ff9500' : '#ff3b30';
   return (
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="absolute -rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeOpacity="0.2" strokeWidth={w} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeOpacity={track} strokeWidth={w} />
         {v > 0 && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={w} strokeLinecap={v < 1 ? 'round' : 'butt'} strokeDasharray={len} strokeDashoffset={len * (1 - v)} className="transition-[stroke-dashoffset,stroke] duration-700 ease-ios" />}
       </svg>
       <div className="relative text-center">{children}</div>

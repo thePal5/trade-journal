@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, FileText, NotebookPen, Plus, Settings } from 'lucide-react';
 import { download, getState, readBackup, replaceState, toast, useJournal, useToday } from './lib/store.js';
+import { dayStats, limitShare } from './lib/core.js';
 import { hari, tanggal } from './lib/format.js';
 import { Alert, Button, cx } from './components/ui.jsx';
+import TabBar from './components/TabBar.jsx';
 import Toast from './components/Toast.jsx';
 import TradeSheet from './components/TradeSheet.jsx';
 import SettingsSheet from './components/SettingsSheet.jsx';
@@ -42,10 +44,11 @@ export default function App() {
   if (!s.settings.ready) return <>{banner}<Setup onRestore={askFile} />{extra}</>;
 
   const title = TABS.find((t) => t[0] === tab)[1], dk = day && day <= k ? day : k;
-  const nav = (side) => TABS.map(([id, t, Icon]) => (
-    <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { if (id === 'laporan') setDay(null); go(id); }}
-      className={side ? cx('flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-left', tab === id ? 'bg-fill font-semibold' : 'hover:bg-fill') : cx('flex min-h-[50px] flex-col items-center justify-center gap-0.5 text-[11px] leading-3 font-medium', tab === id ? 'text-tint' : 'text-label2')}>
-      <Icon size={side ? 20 : 25} strokeWidth={tab === id ? 2.3 : 1.8} className={cx(side && 'text-tint')} aria-hidden />{t}
+  const openTab = (id) => { if (id === 'laporan') setDay(null); go(id); };
+  const nav = TABS.map(([id, t, Icon]) => (
+    <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => openTab(id)}
+      className={cx('flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-left', tab === id ? 'bg-fill font-semibold' : 'hover:bg-fill')}>
+      <Icon size={20} strokeWidth={tab === id ? 2.3 : 1.8} className="text-tint" aria-hidden />{t}
     </button>
   ));
   return (
@@ -53,16 +56,15 @@ export default function App() {
       <aside className="sticky top-0 hidden h-dvh flex-col gap-1 border-r border-sep bg-card/60 px-3 py-6 lg:flex print:hidden">
         <p className="px-3 pb-5 text-[20px] font-bold tracking-[-0.02em]">Jurnal Trading</p>
         <Button onClick={() => openTrade('new')} className="mb-5"><Plus size={20} aria-hidden />Catat trade</Button>
-        <nav aria-label="Menu utama" className="grid gap-1">{nav(true)}</nav>
+        <nav aria-label="Menu utama" className="grid gap-1">{nav}</nav>
         <button type="button" onClick={() => setSheet({ type: 'settings' })} className="mt-auto flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-left hover:bg-fill"><Settings size={20} strokeWidth={1.8} className="text-tint" aria-hidden />Pengaturan</button>
       </aside>
       <div className="min-w-0">
         {banner}
-        <main className="mx-auto max-w-[1120px] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-[calc(96px+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">
+        <main className="mx-auto max-w-[1120px] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-[calc(104px+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16 print:p-0">
           <header className="mb-6 flex items-end justify-between px-1 print:hidden">
             <div>{tab === 'hari' && <p className="text-[15px] whitespace-nowrap text-label2">{hari(k)}, {tanggal(k).slice(0, -5)}</p>}<h1 className="text-[34px] leading-[41px] font-bold tracking-[-0.025em]">{title}</h1></div>
             <div className="flex shrink-0 gap-2 lg:hidden">
-              <button type="button" aria-label="Catat trade" onClick={() => openTrade('new')} className={cx('flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-action font-semibold text-white active:scale-95', tab === 'hari' && 'min-[375px]:pr-5 min-[375px]:pl-4')}><Plus size={22} aria-hidden />{tab === 'hari' && <span className="max-[374px]:hidden">Catat trade</span>}</button>
               <button type="button" aria-label="Pengaturan" onClick={() => setSheet({ type: 'settings' })} className="grid size-11 place-items-center rounded-full bg-fill text-tint active:scale-95"><Settings size={22} strokeWidth={1.9} aria-hidden /></button>
             </div>
           </header>
@@ -71,7 +73,7 @@ export default function App() {
           {tab === 'riwayat' && <History m={month || k.slice(0, 7)} setMonth={setMonth} today={k} openReport={openReport} />}
         </main>
       </div>
-      <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-sep bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden print:hidden">{nav(false)}</nav>
+      <TabBar tabs={TABS} tab={tab} onTab={openTab} share={limitShare(dayStats(s, k))} onAdd={() => openTrade('new')} />
       {sheet?.type === 'trade' && <TradeSheet mode={sheet.mode} trade={sheet.trade} onClose={close} onLimit={() => go('hari')} />}
       {sheet?.type === 'settings' && <SettingsSheet onClose={close} onRestore={askFile} />}
       {sheet?.type === 'notes' && <NotesSheet k={sheet.k} onClose={close} />}

@@ -111,6 +111,8 @@ export function dayStats(state, key) {
   s.reached = s.limit > 0 && s.net <= -s.limit;
   return s;
 }
+/* Bagian batas rugi yang belum terpakai, 0 sampai 1. */
+export function limitShare(st) { return st.limit > 0 ? st.left / st.limit : 0; }
 /* Minggu Senin-Minggu yang menyentuh bulan "YYYY-MM", hanya yang ada trade. */
 export function weekRows(state, month) {
   var rows = [], w = weekStart(month + '-01');

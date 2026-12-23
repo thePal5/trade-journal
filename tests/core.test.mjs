@@ -83,3 +83,10 @@ test('format uang', () => {
   assert.equal(C.fmtMoney(16500, 'IDR', true), '+Rp16.500');
   assert.equal(C.fmtMoney(-0.001, 'USD', true), '$0,00');
 });
+test('porsi sisa batas rugi', () => {
+  assert.equal(C.limitShare({ limit: 100, left: 62 }), 0.62);
+  assert.equal(C.limitShare({ limit: 100, left: 0 }), 0);
+  assert.equal(C.limitShare({ limit: 0, left: 0 }), 0);
+  assert.equal(C.limitShare(C.dayStats(S([T({ exit: 4494 })]), '2026-12-23')), 0.6);
+  assert.equal(C.limitShare(C.dayStats(S([T({ exit: 4400 })]), '2026-12-23')), 0);
+});
