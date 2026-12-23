@@ -1,0 +1,14 @@
+import * as C from './core.js';
+export const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const d = (key) => new Date(key + 'T00:00:00Z');
+export const hari = (key) => HARI[d(key).getUTCDay()];
+export const tanggal = (key) => `${d(key).getUTCDate()} ${BULAN[d(key).getUTCMonth()]} ${d(key).getUTCFullYear()}`;
+export const tglPendek = (key) => `${d(key).getUTCDate()} ${BULAN[d(key).getUTCMonth()].slice(0, 3)}`;
+export const jam = (ts) => C.toLocalInput(ts).slice(11).replace(':', '.');
+export const harga = (n) => (n == null ? '\u2013' : C.fmtNum(n, 0, 5));
+export const isian = (n) => (n == null ? '' : String(n).replace('.', ','));
+export const warna = (n) => (n > 0 ? 'text-gain' : n < 0 ? 'text-loss' : 'text-label');
+export const bertanda = (n, dig = 1) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + C.fmtNum(Math.abs(n), 0, dig);
+export const IKUT = [['ya', 'Ya'], ['sebagian', 'Sebagian'], ['tidak', 'Tidak']];
+export const EMOSI = ['Tenang', 'Percaya diri', 'Ragu', 'Takut', 'Serakah', 'Ingin balas'];

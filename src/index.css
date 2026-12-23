@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2') format('woff2');
+}
+
+/* Warna mengikuti peran di iOS: latar berkelompok, kartu, isian, label, pemisah. */
+@theme {
+  --font-sans: -apple-system, 'SF Pro Text', 'Inter Variable', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sheet: var(--sheet);
+  --color-cell: var(--cell);
+  --color-fill: var(--fill);
+  --color-thumb: var(--thumb);
+  --color-label: var(--label);
+  --color-label2: var(--label2);
+  --color-sep: var(--sep);
+  --color-tint: var(--tint);
+  --color-action: #0071e3;
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-ongain: var(--ongain);
+  --color-warn: #ff9500;
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root, :root[data-theme='light'] {
+  --bg: #f2f2f7; --card: #fff; --sheet: #f2f2f7; --cell: #fff; --fill: #7878801f; --thumb: #fff;
+  --label: #000; --label2: #64646b; --sep: #3c3c432e; --tint: #006adc; --gain: #1b7a34; --loss: #d70015; --ongain: #fff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #000; --card: #1c1c1e; --sheet: #1c1c1e; --cell: #2c2c2e; --fill: #7878803d; --thumb: #636366;
+    --label: #fff; --label2: #a1a1a8; --sep: #545458a6; --tint: #409cff; --gain: #30d158; --loss: #ff6961; --ongain: #000;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #000; --card: #1c1c1e; --sheet: #1c1c1e; --cell: #2c2c2e; --fill: #7878803d; --thumb: #636366;
+  --label: #fff; --label2: #a1a1a8; --sep: #545458a6; --tint: #409cff; --gain: #30d158; --loss: #ff6961; --ongain: #000;
+  color-scheme: dark;
+}
+
+@layer base {
+  body { @apply bg-bg text-label font-sans text-[17px] leading-[22px] antialiased; letter-spacing: -0.011em; }
+  button { @apply cursor-pointer disabled:cursor-default; }
+  :focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  ::-webkit-datetime-edit { flex: 1; text-align: right; }
+  ::placeholder { color: var(--label2); opacity: 1; }
+  html:has(dialog[open]) { overflow: hidden; }
+  html { scroll-padding-top: 76px; -webkit-tap-highlight-color: transparent; }
+}
+
+@utility sheet {
+  &::backdrop { background: rgb(0 0 0 / 0.4); animation: pudar 0.3s; }
+  &[open] { animation: naik 0.42s var(--ease-ios); }
+}
+@keyframes naik { from { transform: translateY(100%); } }
+@keyframes muncul { from { opacity: 0; transform: scale(1.06); } }
+@keyframes pudar { from { opacity: 0; } }
+@media (min-width: 640px) { .sheet[open] { animation-name: muncul; animation-duration: 0.22s; } }
+@media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  :root, :root[data-theme] { --bg: #fff; --card: #fff; --label: #000; --label2: #64646b; --sep: #3c3c4340; --fill: #78788014; --gain: #1b7a34; --loss: #d70015; --ongain: #fff; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
